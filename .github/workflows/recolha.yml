@@ -41,28 +41,6 @@ jobs:
       - name: CLI da Vercel
         run: npx -y vercel --version > /dev/null 2>&1
 
-      - name: Diagnóstico (temporário, cifrado)
-        working-directory: app
-        env:
-          PAINEL_PALAVRA_PASSE: ${{ secrets.PAINEL_PALAVRA_PASSE }}
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        run: |
-          mkdir -p ~/.local/share/com.vercel.cli
-          printf '{"token":"%s"}' "$VERCEL_TOKEN" > ~/.local/share/com.vercel.cli/auth.json
-          {
-            npx vercel --version
-            npx vercel whoami
-            VERCEL_ORG_ID=team_BNuA7rLYOqi3AAkPC0cJTvLt VERCEL_PROJECT_ID=prj_KkE3zbxCRfpsZNDSeDbiNARAP6bE npx vercel env ls production | head -5
-            VERCEL_ORG_ID=team_BNuA7rLYOqi3AAkPC0cJTvLt VERCEL_PROJECT_ID=prj_KkE3zbxCRfpsZNDSeDbiNARAP6bE npx vercel api "/v9/projects/prj_KkE3zbxCRfpsZNDSeDbiNARAP6bE?teamId=team_BNuA7rLYOqi3AAkPC0cJTvLt" --raw | head -c 200
-          } > ../diag.txt 2>&1 || true
-          echo "$PAINEL_PALAVRA_PASSE" | cat - ../diag.txt | gpg --batch --quiet --pinentry-mode loopback --passphrase-fd 0 --symmetric -o ../diag.txt.gpg
-          echo "Feito."
-      - uses: actions/upload-artifact@v4
-        with:
-          name: diagnostico-cifrado
-          path: diag.txt.gpg
-          retention-days: 1
-
       - name: Recolher e publicar (cifrado)
         working-directory: app
         env:
