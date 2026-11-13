@@ -36,6 +36,11 @@ jobs:
         with:
           node-version: 24
 
+      # A CLI da Vercel descarrega-se uma vez antes: as três clínicas chamam-na
+      # ao mesmo tempo e, com a cache vazia, atropelavam-se.
+      - name: CLI da Vercel
+        run: npx -y vercel --version > /dev/null 2>&1
+
       - name: Recolher e publicar (cifrado)
         working-directory: app
         env:
